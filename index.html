@@ -80,6 +80,7 @@
   .locked header,.locked main{visibility:hidden}
   #gate{display:none;position:fixed;inset:0;z-index:9;background:var(--bg);align-items:center;justify-content:center;padding:20px}
   .locked #gate{display:flex}
+  .no3d{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;padding:40px;text-align:center;line-height:1.8;font-size:17px;z-index:2;pointer-events:none}
   #gate .card{width:100%;max-width:340px;padding:24px}
   #gate h1{font-size:20px;margin:0 0 14px}
   #gatePw{width:100%;font:inherit;font-size:18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
@@ -112,8 +113,13 @@
 window.REC_URL='https://script.google.com/macros/s/AKfycbzyqfQRqfnShrcGuTVQwVgeqjUZEEQK6Axm1AFWgZvzXxT7YhLmBTGpX2yLyN7RAO1XYQ/exec';
 window.REC_WEB=/^http/.test(location.protocol)&&(!!window.REC_URL||!/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 if(window.REC_WEB) document.documentElement.classList.add('locked');
+/* 시작하다 멈추면 아무 반응이 없는 대신 까닭을 화면에 보입니다 (오래된 기기에서도 돌도록 옛 문법으로 씀) */
+var gateErr='';
+function gateSay(t){ var e=document.getElementById('gateMsg'); if(e) e.textContent=t; }
+function gateWait(){ gateSay(gateErr||'아직 여는 중입니다. 잠시 뒤에 다시 눌러 주세요.'); }
+window.onerror=function(m,f,l){ if(!gateErr) gateErr='이 기기에서 도구를 여는 중 문제가 생겼습니다. 이 화면을 찍어 보내 주세요. ('+m+' / '+l+')'; gateSay(gateErr); };
 </script>
-<div id="gate"><div class="card"><h1>금정수학 도구</h1><input id="gatePw" type="password" placeholder="비밀번호" aria-label="비밀번호" autocomplete="current-password"><div class="row"><button class="btn primary" id="gateGo">열기</button></div><p class="sub" id="gateMsg" role="status" style="margin-top:10px"></p></div></div>
+<div id="gate"><div class="card"><h1>금정수학 도구</h1><input id="gatePw" type="password" placeholder="비밀번호" aria-label="비밀번호" autocomplete="current-password"><div class="row"><button class="btn primary" id="gateGo" onclick="gateWait()">열기</button></div><p class="sub" id="gateMsg" role="status" style="margin-top:10px"></p><p class="sub" style="margin-top:10px;text-align:right;opacity:.7">v13</p></div></div>
 <header>
   <h1>금정수학 도구</h1>
   <nav id="tabs">
@@ -225,7 +231,12 @@ const T = THREE, deg = Math.PI/180, $ = id=>document.getElementById(id);
 
 /* ================= 공통: 3D 화면 ================= */
 function makeView(el){
-  const renderer = new T.WebGLRenderer({antialias:true});
+  let renderer;
+  try{ renderer = new T.WebGLRenderer({antialias:true}); }
+  catch(e){ // 3D를 못 여는 기기: 이 그림만 비우고 나머지(비밀번호·함수·퀴즈)는 그대로 쓰게
+    renderer={domElement:document.createElement('canvas'),setPixelRatio(){},setClearColor(){},setSize(){},render(){}};
+    const p=document.createElement('p'); p.className='no3d'; p.textContent='이 기기에서는 3D 그림이 열리지 않습니다. 크롬 설정 → 시스템 → «가능한 경우 그래픽 가속 사용»을 켜고 크롬을 다시 열어 주세요. 함수·삼각비와 움직이는 퀴즈는 그대로 쓸 수 있습니다.'; el.appendChild(p);
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.setClearColor(0xffffff,1);
   renderer.localClippingEnabled = true;
