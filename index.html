@@ -80,6 +80,7 @@
   .locked header,.locked main{visibility:hidden}
   #gate{display:none;position:fixed;inset:0;z-index:9;background:var(--bg);align-items:center;justify-content:center;padding:20px}
   .locked #gate{display:flex}
+  #pane-fn svg{user-select:none;-webkit-user-select:none}
   .no3d{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;padding:40px;text-align:center;line-height:1.8;font-size:17px;z-index:2;pointer-events:none}
   #gate .card{width:100%;max-width:340px;padding:24px}
   #gate h1{font-size:20px;margin:0 0 14px}
@@ -119,7 +120,7 @@ function gateSay(t){ var e=document.getElementById('gateMsg'); if(e) e.textConte
 function gateWait(){ gateSay(gateErr||'아직 여는 중입니다. 잠시 뒤에 다시 눌러 주세요.'); }
 window.onerror=function(m,f,l){ if(!gateErr) gateErr='이 기기에서 도구를 여는 중 문제가 생겼습니다. 이 화면을 찍어 보내 주세요. ('+m+' / '+l+')'; gateSay(gateErr); };
 </script>
-<div id="gate"><div class="card"><h1>금정수학 도구</h1><input id="gatePw" type="password" placeholder="비밀번호" aria-label="비밀번호" autocomplete="current-password"><div class="row"><button class="btn primary" id="gateGo" onclick="gateWait()">열기</button></div><p class="sub" id="gateMsg" role="status" style="margin-top:10px"></p><p class="sub" style="margin-top:10px;text-align:right;opacity:.7">v13</p></div></div>
+<div id="gate"><div class="card"><h1>금정수학 도구</h1><input id="gatePw" type="password" placeholder="비밀번호" aria-label="비밀번호" autocomplete="current-password"><div class="row"><button class="btn primary" id="gateGo" onclick="gateWait()">열기</button></div><p class="sub" id="gateMsg" role="status" style="margin-top:10px"></p><p class="sub" style="margin-top:10px;text-align:right;opacity:.7">v14</p></div></div>
 <header>
   <h1>금정수학 도구</h1>
   <nav id="tabs">
@@ -235,7 +236,7 @@ function makeView(el){
   try{ renderer = new T.WebGLRenderer({antialias:true}); }
   catch(e){ // 3D를 못 여는 기기: 이 그림만 비우고 나머지(비밀번호·함수·퀴즈)는 그대로 쓰게
     renderer={domElement:document.createElement('canvas'),setPixelRatio(){},setClearColor(){},setSize(){},render(){}};
-    const p=document.createElement('p'); p.className='no3d'; p.textContent='이 기기에서는 3D 그림이 열리지 않습니다. 크롬 설정 → 시스템 → «가능한 경우 그래픽 가속 사용»을 켜고 크롬을 다시 열어 주세요. 함수·삼각비와 움직이는 퀴즈는 그대로 쓸 수 있습니다.'; el.appendChild(p);
+    const p=document.createElement('p'); p.className='no3d'; p.textContent='지금 이 크롬에서는 3D 그림이 열리지 않습니다. 주소창에 chrome://restart 를 넣어 크롬을 완전히 다시 시작해 주세요. 함수·삼각비와 움직이는 퀴즈는 그대로 쓸 수 있습니다.'; el.appendChild(p);
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.setClearColor(0xffffff,1);
@@ -1215,9 +1216,9 @@ const FN = (function(){
     const T={
       교점:[
         function(w){ const v=w||till(()=>({a:nz(3),b:ri(-4,4),c:nz(3),x:ri(-4,4)}),v=>{ v.d=(v.a-v.c)*v.x+v.b; v.y=v.a*v.x+v.b; return v.a!==v.c&&Math.abs(v.d)<=6&&Math.abs(v.y)<=6; }); if(v.s===undefined) v.s=till(()=>ri(-6,6),d=>Math.abs(d-v.d)>1); const d0=v.s, X1=s=>(s.d-v.b)/(v.a-v.c);
-          return {ask:`주황 점을 끌어서, 두 직선의 교점의 ${m(X)}좌표를 ${m(ro(v.x))} 맞춰 보세요.`, type:'move', st:{d:d0}, goal:{d:v.d}, v, intro:[[{d:clip(d0+3,6)},900],[{d:clip(d0-3,6)},1300],[{d:d0},900]], raw:s=>({d:s.d}), say:s=>`y절편 ${numT(s.d)} (교점의 x좌표 ${numT(X1(s))})`, ans:`y절편 ${numT(v.d)}`, note:s=>v.d&&s.d===-v.d?'y절편의 부호가 반대':'',
+          return {ask:`기울기는 그대로 두고 주황 직선을 끌어서, 두 직선의 교점의 ${m(X)}좌표를 ${m(ro(v.x))} 맞춰 보세요.`, type:'move', st:{d:d0}, goal:{d:v.d}, v, intro:[[{d:clip(d0+3,6)},900],[{d:clip(d0-3,6)},1300],[{d:d0},900]], raw:s=>({d:s.d}), say:s=>`y절편 ${numT(s.d)} (교점의 x좌표 ${numT(X1(s))})`, ans:`y절편 ${numT(v.d)}`, note:s=>v.d&&s.d===-v.d?'y절편의 부호가 반대':'',
             eq:s=>eq2(`${Y} = ${lin(v.a,v.b)}`,`${Y} = ${lin(v.c,s.d)}`), draw:s=>{ const x=(s.d-v.b)/(v.a-v.c), y=v.a*x+v.b; return curve(t=>v.a*t+v.b,BLUE)+curve(t=>v.c*t+s.d,OR)+dot(x,y,RED)+(s.k?seg(x,y,x,0,RED,DASH)+lab(x,y,ptT(x,y),RED,12,y>0?-10:20):''); },
-            handles:s=>[{x:0,y:s.d,c:OR,mv:(x,y)=>({d:clip(y,6)})}], ok:s=>s.d===v.d, hint:s=>({msg:`지금 교점의 ${m(X)}좌표는 ${m(numH((s.d-v.b)/(v.a-v.c)))}입니다. 직선을 더 옮겨 보세요.`}),
+            handles:s=>[{x:0,y:s.d,c:OR,ar:0,L:[v.c,s.d],mv:(x,y)=>({d:clip(y-v.c*x,6)})}], ok:s=>s.d===v.d, hint:s=>({msg:`지금 교점의 ${m(X)}좌표는 ${m(numH((s.d-v.b)/(v.a-v.c)))}입니다. 직선을 더 옮겨 보세요.`}),
             why:`파란 직선에서 ${m(`${X} = ${numH(v.x)}`)}일 때 ${m(`${Y} = ${numH(v.y)}`)}입니다. 주황 직선도 ${m(pt(v.x,v.y))}을 지나야 하므로 ${m(Y)}절편은 ${m(numH(v.d))}입니다.`}; },
         function(w){ const g=w?w.g:Math.random()<.5, v=w||till(()=>({g,x:ri(-4,4),y:ri(-4,4),A:nz(3),B:g?nz(3):-1,D:nz(3),E:g?nz(3):-1}),v=>{ v.C=v.A*v.x+v.B*v.y; v.F=v.D*v.x+v.E*v.y; return v.A*v.E!==v.B*v.D&&Math.abs(v.C)<=12&&Math.abs(v.F)<=12&&(g?v.A>0&&v.D>0:Math.abs(v.C)<=7&&Math.abs(v.F)<=7); });
           const L=(A,B,C)=>g?`${poly([[A,X],[B,Y]])} = ${numH(C)}`:`${Y} = ${lin(A,-C)}`, put=(A,B,x,y)=>g?`${numH(A)}×${par(x)} ${B<0?'−':'+'} ${Math.abs(B)}×${par(y)}`:'', near0=(A,B,C,p)=>Math.abs(A*p[0]+B*p[1]-C)<1e-9;
@@ -1228,21 +1229,21 @@ const FN = (function(){
             why:g?`두 식을 모두 만족하는 ${m(X)}, ${m(Y)}가 교점의 좌표입니다.<br>${m(pt(v.x,v.y))}를 넣으면 ${m(`${put(v.A,v.B,v.x,v.y)} = ${numH(v.C)}`)}, ${m(`${put(v.D,v.E,v.x,v.y)} = ${numH(v.F)}`)}로 둘 다 맞습니다.`
               :`${m(`${lin(v.A,-v.C)} = ${lin(v.D,-v.F)}`)}를 풀면 ${m(`${X} = ${numH(v.x)}`)}이고, 식에 넣으면 ${m(`${Y} = ${numH(v.y)}`)}입니다.`}; },
         function(w){ const v=w||till(()=>({a:nz(3),b:ri(-3,3),d:ri(-2,2),c:ri(-3,3)}),v=>v.b!==v.d&&v.a!==v.c);
-          return {ask:'주황 점을 끌어서, 두 직선이 만나지 않게 해 보세요. (연립방정식의 해가 없게)', type:'move', st:{c:v.c}, goal:{c:v.a}, v, intro:[[{c:clip(v.c+2,4)},900],[{c:clip(v.c-2,4)},1300],[{c:v.c},900]], raw:s=>({c:s.c}), say:s=>`기울기 ${numT(s.c)}`, ans:`기울기 ${numT(v.a)}`, note:s=>s.c===-v.a?'기울기의 부호가 반대':'', eq:s=>eq2(`${Y} = ${lin(v.a,v.b)}`,`${Y} = ${lin(s.c,v.d)}`),
+          return {ask:`${m(Y)}절편은 그대로 두고 주황 직선을 돌려서, 두 직선이 만나지 않게 해 보세요. (연립방정식의 해가 없게)`, type:'move', st:{c:v.c}, goal:{c:v.a}, v, intro:[[{c:clip(v.c+2,4)},900],[{c:clip(v.c-2,4)},1300],[{c:v.c},900]], raw:s=>({c:s.c}), say:s=>`기울기 ${numT(s.c)}`, ans:`기울기 ${numT(v.a)}`, note:s=>s.c===-v.a?'기울기의 부호가 반대':'', eq:s=>eq2(`${Y} = ${lin(v.a,v.b)}`,`${Y} = ${lin(s.c,v.d)}`),
             draw:s=>{ let d=curve(t=>v.a*t+v.b,BLUE)+curve(t=>s.c*t+v.d,OR); if(!near(s.c,v.a)){ const x=(v.d-v.b)/(v.a-s.c); d+=dot(x,v.a*x+v.b,RED); } return d; },
-            handles:s=>[{x:1,y:s.c+v.d,c:OR,mv:(x,y)=>({c:clip(y-v.d,4)})}], ok:s=>s.c===v.a, hint:s=>({msg:`지금 두 직선의 기울기는 ${m(numH(v.a))}, ${m(numH(s.c))}입니다. 만나지 않으려면 기울기가 어때야 할까요?`}),
+            handles:s=>[{x:1,y:s.c+v.d,c:OR,ar:0,L:[s.c,v.d],mv:(x,y,ln)=>ln?(Math.abs(x)<.5?{}:{c:clip((y-v.d)/x,4)}):{c:clip(y-v.d,4)}}], ok:s=>s.c===v.a, hint:s=>({msg:`지금 두 직선의 기울기는 ${m(numH(v.a))}, ${m(numH(s.c))}입니다. 만나지 않으려면 기울기가 어때야 할까요?`}),
             why:`기울기가 ${m(ro(v.a))} 같고 ${m(Y)}절편은 ${m(numH(v.b))}, ${m(ro(v.d))} 다르면 두 직선은 평행합니다. 만나지 않으므로 해가 없습니다.`}; }],
       넓이:[
         function(w){ const v=w||till(()=>({a:pick([1,-1,2,-2]),b:pick([2,3,4,5,6]),s:pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6])}),v=>{ v.S=v.b*v.b/2/Math.abs(v.a); return Number.isInteger(v.S)&&Math.abs(v.s)!==v.b; }), ar=b=>b*b/2/Math.abs(v.a);
           const t=b=>({P:[-b/v.a,0],Q:[0,0],R:[0,b],F:[0,0],base:Math.abs(b),h:Math.abs(b/v.a)});
-          return {ask:`파란 점을 끌어서, 직선과 ${m(X)}축, ${m(Y)}축이 만드는 삼각형의 넓이를 ${m(ro(v.S))} 맞춰 보세요.`, type:'move', st:{b:v.s}, goal:{b:v.s<0?-v.b:v.b}, v, intro:[[{b:v.s<0?-6:6},1000],[{b:v.s<0?-1:1},1400],[{b:v.s},900]], raw:s=>({b:s.b}), say:s=>`y절편 ${numT(s.b)} (넓이 ${numT(ar(s.b))})`, ans:`y절편 ${v.b} 또는 −${v.b}`, note:s=>near(ar(s.b)*2,v.S)?'½을 빠뜨렸을 수 있음':'', eq:s=>`${Y} = ${lin(v.a,s.b)}`,
-            draw:s=>curve(x=>v.a*x+s.b,BLUE)+(s.b?triDraw(t(s.b),s.k||0):''), handles:s=>[{x:0,y:s.b,c:BLUE,mv:(x,y)=>({b:clip(y,6)})}], ok:s=>near(ar(s.b),v.S), hint:s=>({msg:`지금 넓이는 ${m(numH(ar(s.b)))}입니다. 넓이가 더 ${dir(v.S-ar(s.b))} 합니다.`}),
+          return {ask:`기울기는 그대로 두고 파란 직선을 끌어서, 직선과 ${m(X)}축, ${m(Y)}축이 만드는 삼각형의 넓이를 ${m(ro(v.S))} 맞춰 보세요.`, type:'move', st:{b:v.s}, goal:{b:v.s<0?-v.b:v.b}, v, intro:[[{b:v.s<0?-6:6},1000],[{b:v.s<0?-1:1},1400],[{b:v.s},900]], raw:s=>({b:s.b}), say:s=>`y절편 ${numT(s.b)} (넓이 ${numT(ar(s.b))})`, ans:`y절편 ${v.b} 또는 −${v.b}`, note:s=>near(ar(s.b)*2,v.S)?'½을 빠뜨렸을 수 있음':'', eq:s=>`${Y} = ${lin(v.a,s.b)}`,
+            draw:s=>curve(x=>v.a*x+s.b,BLUE)+(s.b?triDraw(t(s.b),s.k||0):''), handles:s=>[{x:0,y:s.b,c:BLUE,ar:0,L:[v.a,s.b],mv:(x,y)=>({b:clip(y-v.a*x,6)})}], ok:s=>near(ar(s.b),v.S), hint:s=>({msg:`지금 넓이는 ${m(numH(ar(s.b)))}입니다. 넓이가 더 ${dir(v.S-ar(s.b))} 합니다.`}),
             why:`${m(Y)}절편이 ${m(numH(v.s<0?-v.b:v.b))}이면 밑변은 ${m(v.b)}, 높이는 ${m(numH(v.b/Math.abs(v.a)))}이므로 넓이는 ${m(`${FR(1,2)} × ${v.b} × ${numH(v.b/Math.abs(v.a))} = ${v.S}`)}입니다. ${m(Y)}절편이 ${m(numH(v.s<0?v.b:-v.b))}일 때도 넓이는 같습니다.`}; },
         w=>areaQ('x',w), w=>areaQ('y',w)],
       삼각비:[
         function(w){ const v=w||{f:pick(['sin','cos','tan']),t:pick([30,45,60])}, {f,t}=v; if(v.s===undefined) v.s=till(()=>5*ri(2,16),s=>s!==t); const s=v.s;
           return {ask:`빨간 점을 끌어서, ${m(`${f} A = ${EX[f][t]}`)} 이 되게 해 보세요.`, type:'move', view:trigView, st:{t:s}, goal:{t}, v, intro:[[{t:85},1100],[{t:5},1500],[{t:s},900]], raw:s=>({t:s.t}), say:s=>`${s.t}°`, ans:`${t}°`, note:s=>s.t===90-t?mix(f):'', eq:s=>`∠A = ${Math.round(s.t)}°`, draw:s=>trigDraw(s.t,{names:false,hl:s.k?f:''}),
-            handles:s=>[{x:tv('cos',s.t),y:tv('sin',s.t),c:RED,mv:(x,y)=>({t:Math.max(5,Math.min(85,5*Math.round(Math.atan2(y,x)*36/Math.PI)))})}], ok:s=>s.t===t,
+            handles:s=>[{x:tv('cos',s.t),y:tv('sin',s.t),c:RED,ar:-s.t,mv:(x,y)=>({t:Math.max(5,Math.min(85,5*Math.round(Math.atan2(y,x)*36/Math.PI)))})}], ok:s=>s.t===t,
             hint:s=>({st:{k:1}, msg:`지금 ${m(`${f} ${s.t}°`)}는 ${m(exH(f,s.t))}입니다. 구하는 값 ${m(EX[f][t])}${rat(tv(f,t))?'':`(약 ${tv(f,t).toFixed(4)})`}이 되려면 색칠된 선분이 더 ${tv(f,t)>tv(f,s.t)?'길어야':'짧아야'} 합니다.`}), why:trigWhy(f,t)}; },
         function(w){ const v=w||{f:pick(['sin','cos','tan']),t:pick([30,45,60])}, {f,t}=v, all=[[30,'sin'],[45,'sin'],[60,'sin'],[30,'tan'],[45,'tan'],[60,'tan']].map(([d,g])=>[EX[g][d],tv(g,d)]), r=all.find(a=>near(a[1],tv(f,t)));
           const ch=[r]; while(ch.length<4){ const c=pick(all); if(!ch.includes(c)) ch.push(c); } ch.sort((a,b)=>a[1]-b[1]);
@@ -1260,7 +1261,7 @@ const FN = (function(){
     let on=false, kind='교점', q=null, st=null, tries=0, over=false, raf=0, busy=false, fin=null, set=null, t1=0; const idx={}, N=5;
     const say=(t,c)=>{ $('qzMsg').innerHTML=t; $('qzMsg').style.color=c||'var(--ink)'; }, vis=(id,v)=>{ $(id).style.display=v?'':'none'; };
     function show(){ if(!q){ cur={handles:[]}; $('fnEq').innerHTML=$('fnBig').innerHTML=''; $('fnHint').style.display='none'; return grid(true); }
-      cur={handles:over||raf?[]:q.handles(st)}; $('fnEq').innerHTML=q.eq(st); $('fnBig').innerHTML=''; $('fnHint').style.display=q.type==='move'&&!over&&!busy?'':'none'; return (q.view?'':grid(q.plain&&!st.g))+q.draw(st); }
+      cur={handles:over||raf?[]:q.handles(st)}; $('fnEq').innerHTML=q.eq(st); $('fnBig').innerHTML=''; $('fnHint').style.display=q.type==='move'&&!over&&!busy?'':'none'; $('fnHint').textContent=q.view?'빨간 점을 화살표 방향으로 끌어 보세요':'점이나 직선을 끌어 보세요'; return (q.view?'':grid(q.plain&&!st.g))+q.draw(st); }
     function anim(to,ms,end){ halt(); const a={...st}, t0=performance.now(), ks=Object.keys(to).filter(k=>typeof to[k]==='number');
       const done=()=>{ halt(); Object.assign(st,to); if(end) end(); draw(); };
       raf=setInterval(()=>{ const u=Math.min(1,(performance.now()-t0)/ms), e=u*u*(3-2*u); if(u>=1) return done(); ks.forEach(k=>{ st[k]=(a[k]||0)+(to[k]-(a[k]||0))*e; }); draw(); },30); }
@@ -1304,7 +1305,7 @@ const FN = (function(){
     $('qzNext').onclick=()=>{ if(set&&set.items.length===N) end('다 풂'); else next(); }; $('qzName').onchange=e=>{ $('qzGo').disabled=!e.target.value; }; $('qzGo').onclick=start; $('qzBack').onclick=setup;
     let sure=0; $('qzStop').onclick=e=>{ if(Date.now()-sure>4000){ sure=Date.now(); e.target.textContent='한 번 더 누르면 그만합니다'; setTimeout(()=>{ e.target.textContent='그만하기'; },4000); return; } sure=0; e.target.textContent='그만하기'; if(set.items.length===N) return end('다 풂'); if(set.items.length){ save('중간에 그만함'); end('중간에 그만함'); } else setup(); };
     return { get on(){ return on; }, get view(){ return q&&q.view; }, show, halt, move(o){ if(over||raf||busy) return; Object.assign(st,o); say(''); }, names(){ if(on&&!q&&$('qzSetup').style.display!=='none') setup(); },
-      set(v){ on=v; if(!v) halt(); $('pane-fn').classList.toggle('quiz',v); if(!v) $('pane-fn').classList.remove('intro'); $('fnHint').style.display=''; if(!v) return; mark();
+      set(v){ on=v; if(!v) halt(); $('pane-fn').classList.toggle('quiz',v); if(!v) $('pane-fn').classList.remove('intro'); $('fnHint').style.display=''; if(!v){ $('fnHint').textContent='색칠된 큰 점을 끌어서 움직일 수 있습니다'; return; } mark();
         if(!q){ if($('qzEnd').style.display==='none'){ if(REC.on) setup(); else { ui('run'); next(); } } } else if(busy) intro(false); else if(over&&fin) fin(); },
       dbg:()=>({q,st,over,tries,busy,set}), make:(k,i,v)=>T[k][i](v), plain, test(ok){ Object.entries(T).forEach(([k,L])=>L.forEach((mk,i)=>{ for(let n=0;n<300;n++){ const z=mk(), v=z.v, y=mk(JSON.parse(JSON.stringify(v))), t=`퀴즈 ${k}${i+1} ${JSON.stringify(v)}`;
         let good; if(z.type==='move'){ good=z.ok(z.goal)&&!z.ok(z.st); const g=z.goal; if(k==='교점') good=good&&(i===0?Math.abs(v.a*v.x+v.b-(v.c*v.x+g.d))<1e-9:g.c===v.a&&v.b!==v.d); if(k==='넓이') good=good&&Math.abs(Math.abs(g.b*(-g.b/v.a))/2-v.S)<1e-9; if(k==='삼각비') good=good&&/^(sin|cos|tan)$/.test(v.f)&&[30,45,60].includes(g.t); }
@@ -1318,7 +1319,7 @@ const FN = (function(){
   })();
   function scale(v){ if(v) return v(); U=Math.min(W/13,H/14.5); ox=Math.round(W/2); oy=Math.round(H/2+U*.5); }
   function draw(){ if(!W) return; const z=M[mode], quiz=Q.on; scale(quiz?Q.view:z.view); if(!quiz) cur=z.out(z.p); const pic=quiz?Q.show():(z.view?'':grid())+cur.draw;
-    svg.innerHTML=pic+cur.handles.map((h,i)=>`<g data-h="${i}" style="touch-action:none;cursor:grab"><circle cx="${px(h.x)}" cy="${py(h.y)}" r="24" fill="transparent"/><circle cx="${px(h.x)}" cy="${py(h.y)}" r="9" fill="${h.c}" stroke="#fff" stroke-width="2.5"/></g>`).join('');
+    svg.innerHTML=pic+cur.handles.map((h,i)=>!h.L?'':`<line data-h="${i}" data-ln="1" x1="0" x2="${W}" y1="${py(h.L[0]*-ox/U+h.L[1])}" y2="${py(h.L[0]*(W-ox)/U+h.L[1])}" stroke="transparent" stroke-width="36" style="touch-action:none;cursor:grab"/>`).join('')+cur.handles.map((h,i)=>(h.ar===undefined?'':`<g transform="translate(${px(h.x)} ${py(h.y)}) rotate(${h.ar})" fill="${h.c}" stroke="#fff" stroke-width="2" style="pointer-events:none"><path d="M0 -29l9 13h-18z"/><path d="M0 29l9 -13h-18z"/></g>`)+`<g data-h="${i}" style="touch-action:none;cursor:grab"><circle cx="${px(h.x)}" cy="${py(h.y)}" r="24" fill="transparent"/><circle cx="${px(h.x)}" cy="${py(h.y)}" r="9" fill="${h.c}" stroke="#fff" stroke-width="2.5"/></g>`).join('');
     if(quiz) return; $('fnEq').innerHTML=cur.eq; $('fnBig').innerHTML=cur.big;
     $('fnInfo').innerHTML=cur.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''); $('fnNote').innerHTML=cur.note;
     z.sl.forEach(s=>{ $('fn_'+s.k).value=z.p[s.k]; $('fnv_'+s.k).innerHTML=m(numH(z.p[s.k])); if(z.skip) $('fn_'+s.k).closest('.fnS').style.display=z.skip(s.k,z.p)?'none':''; });
@@ -1339,9 +1340,9 @@ const FN = (function(){
   Object.entries(M).forEach(([k,z])=>{ const b=document.createElement('button'); b.textContent=z.name; b.dataset.k=k; b.onclick=()=>open(k); $('fnKinds').appendChild(b); });
   $('fnReset').onclick=()=>{ stop(); const z=M[mode], k=z.keep, v=z.p[k]; z.p={...z.init}; if(k) z.p[k]=v; draw(); };
   /* 점 끌기 */
-  let hold=null; const at=e=>{ const r=svg.getBoundingClientRect(); return [(e.clientX-r.left-ox)/U,(oy-(e.clientY-r.top))/U]; };
-  svg.addEventListener('pointerdown',e=>{ const g=e.target.closest('[data-h]'); if(!g) return; stop(); hold=+g.dataset.h; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
-  svg.addEventListener('pointermove',e=>{ if(hold===null||!cur.handles[hold]) return; const [x,y]=at(e), z=M[mode]; if(Q.on){ Q.move(cur.handles[hold].mv(x,y)); draw(); return; } put(z,cur.handles[hold].mv(x,y,z.p)); draw(); });
+  let hold=null, ln=false; const at=e=>{ const r=svg.getBoundingClientRect(); return [(e.clientX-r.left-ox)/U,(oy-(e.clientY-r.top))/U]; };
+  svg.addEventListener('pointerdown',e=>{ const g=e.target.closest('[data-h]'); if(!g) return; stop(); hold=+g.dataset.h; ln=!!g.dataset.ln; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
+  svg.addEventListener('pointermove',e=>{ if(hold===null||!cur.handles[hold]) return; const [x,y]=at(e), z=M[mode]; if(Q.on){ Q.move(cur.handles[hold].mv(x,y,ln)); draw(); return; } put(z,cur.handles[hold].mv(x,y,z.p)); draw(); });
   ['pointerup','pointercancel'].forEach(t=>svg.addEventListener(t,()=>{ hold=null; }));
   function resize(){ const w=svg.clientWidth, h=svg.clientHeight; if(!w||!h) return; W=w; H=h; draw(); }
   open('linear'); new ResizeObserver(resize).observe(svg);
